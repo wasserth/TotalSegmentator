@@ -1,5 +1,6 @@
 import inspect
 import os
+import sys
 import warnings
 from copy import deepcopy
 from time import sleep
@@ -19,9 +20,28 @@ from nnunetv2.utilities.plans_handling.plans_handler import ConfigurationManager
 CROPPED_LOGITS_RESAMPLING_MARGIN = 3
 _PATCH_MARKER = "_totalseg_cropped_logits_resampling_patch"
 
+# On Windows, a multiprocessing pipe message can carry up to
+# 4,294,967,247 bytes. A 4,000,000,000-byte limit on logits leaves
+# room for the rest of the serialized task. Larger predictions are
+# exported in the main process. None disables this cutoff.
+MAX_PREDICTION_BYTES_THROUGH_PIPE = 4_000_000_000 if sys.platform == "win32" else None
+
 
 def _supports_keyword_argument(func, keyword: str) -> bool:
     return keyword in inspect.signature(func).parameters
+
+
+class _ExportedInThisProcess:
+    """Provide ready() and get() for a completed main-process export."""
+
+    def __init__(self, result):
+        self._result = result
+
+    def ready(self) -> bool:
+        return True
+
+    def get(self, timeout=None):
+        return self._result
 
 
 def _as_numpy(predicted_logits: Union[torch.Tensor, np.ndarray]) -> np.ndarray:
@@ -311,6 +331,7 @@ def predict_from_data_iterator(self,
                                save_probabilities: bool = False,
                                num_processes_segmentation_export: int = default_num_processes,
                                use_cropped_logits_resampling: bool = False):
+    """Predict cases and collect their export results in input order."""
     import nnunetv2.inference.predict_from_raw_data as prd
 
     with prd.multiprocessing.get_context("spawn").Pool(num_processes_segmentation_export) as export_pool:
@@ -340,24 +361,22 @@ def predict_from_data_iterator(self,
             prediction = self.predict_logits_from_preprocessed_data(data).cpu().detach().numpy()
 
             if ofile is not None:
-                print("sending off prediction to background worker for resampling and export")
-                r.append(
-                    export_pool.apply_async(
-                        export_prediction_from_logits,
-                        (prediction, properties, self.configuration_manager, self.plans_manager,
-                         self.dataset_json, ofile, save_probabilities, default_num_processes,
-                         use_cropped_logits_resampling)
-                    )
-                )
+                export = export_prediction_from_logits
+                export_args = (prediction, properties, self.configuration_manager, self.plans_manager,
+                               self.dataset_json, ofile, save_probabilities, default_num_processes,
+                               use_cropped_logits_resampling)
             else:
-                print("sending off prediction to background worker for resampling")
-                r.append(
-                    export_pool.apply_async(
-                        convert_predicted_logits_to_segmentation_with_correct_shape,
-                        (prediction, self.plans_manager, self.configuration_manager, self.label_manager,
-                         properties, save_probabilities, default_num_processes, use_cropped_logits_resampling)
-                    )
-                )
+                export = convert_predicted_logits_to_segmentation_with_correct_shape
+                export_args = (prediction, self.plans_manager, self.configuration_manager, self.label_manager,
+                               properties, save_probabilities, default_num_processes, use_cropped_logits_resampling)
+            if MAX_PREDICTION_BYTES_THROUGH_PIPE is None or prediction.nbytes <= MAX_PREDICTION_BYTES_THROUGH_PIPE:
+                print("sending off prediction to background worker for resampling" +
+                      (" and export" if ofile is not None else ""))
+                r.append(export_pool.apply_async(export, export_args))
+            else:
+                print("prediction is too large for the pipe to a background worker, resampling" +
+                      (" and exporting" if ofile is not None else "") + " it in the main process")
+                r.append(_ExportedInThisProcess(export(*export_args)))
             if ofile is not None:
                 print(f"done with {os.path.basename(ofile)}")
             else:
