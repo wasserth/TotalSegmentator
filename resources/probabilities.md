@@ -15,8 +15,9 @@ This writes, next to each other:
   `(num_channels, z, y, x)`. The `.b2nd` ending is added if you leave it out.
 - `probs.pkl`: nnU-Net's properties of the image; `["nibabel_stuff"]` holds the geometry of the array.
 
-The probabilities are written by nnU-Net's streaming inference while the model runs, so they barely add to the
-runtime or the memory use.
+The probabilities are written by nnU-Net's streaming inference while the model runs, so they barely add to the memory
+use. The runtime goes up, by a lot for tasks with many classes (see
+[Example runtime + memory cost](#example-runtime--memory-cost)).
 
 Limitations:
 
@@ -93,3 +94,28 @@ define the region are found, the model does not run and no probabilities are wri
 The whole file as float32 needs `num_channels × voxels × 4` bytes, e.g. ~18 GB for the 118 channels of `total` on a CT
 of 38 million voxels. Load everything only when that fits; otherwise go class by class (`arr[c]`,
 `load_probabilities(file, [name])`) or slice by slice.
+
+## Example runtime + memory cost
+
+`--save_probabilities` compared to the same run without it, for a task with many classes (`total`, 118 channels) and
+one with few (`appendicular_bones`, 16 channels), on two CTs: an abdomen CT (512 × 512 × 422, 0.87 × 0.87 × 1 mm) and a thorax-abdomen CT (512 × 512 × 807, 0.82 × 0.82 × 1 mm).
+
+| task | CT | runtime | RAM | GPU | file |
+|------|----|---------|-----|-----|------|
+| `total` | abdomen | 3.6 s → 11.9 s | 3.0 → 3.7 GB | 5.5 → 6.1 GB | 93 MB |
+| `total` | thorax-abdomen | 8.0 s → 23.7 s | 3.9 → 4.7 GB | 5.6 → 6.3 GB | 208 MB |
+| `appendicular_bones` | abdomen | 4.6 s → 6.4 s | 3.0 → 3.2 GB | 1.8 → 1.9 GB | 29 MB |
+| `appendicular_bones` | thorax-abdomen | 10.0 s → 13.4 s | 3.9 → 4.3 GB | 2.0 → 2.1 GB | 54 MB |
+
+The extra runtime grows with channels × voxels. Only about 1–2 s of it (`total`) is GPU work: with probabilities on,
+nnU-Net computes each output plane without its fused Triton kernel and adds the softmax. The rest is the CPU copying
+every plane off the GPU and compressing it. Reading one class back from the file takes ~0.1 s.
+
+Other implementations we tested, which are not available yet (they would need changes in nnU-Net and TotalSegmentator):
+
+- **Uncompressed uint16 array in RAM** (no file): the fastest, but RAM grows by `num_channels × voxels × 2` bytes.
+  `total`: +5 s / +19 s instead of +8 s / +16 s, with +26 GB / +50 GB of RAM. With one buffer reused across images
+  only +4 s / +7 s. `appendicular_bones`: +0.7 s / +1.6 s, with +3.5 GB / +7 GB of RAM. Only worth it if you
+  need all classes at once and have the RAM.
+- **Compressed blosc2 array in RAM** (the current file format, kept in memory instead of written): same runtime and
+  memory as the file (compression, not the SSD, is the cost), but no file is written.
