@@ -62,11 +62,11 @@ def pi_time_to_phase(pi_time: float) -> str:
         # return "delayed", 0.7  # not enough good training data for this
 
 
-def run_models_shell(ct_img, device="gpu", quiet=True, debug=False):
+def run_models_shell(ct_img, device="gpu", quiet=True, debug=False, run_total=True):
     """Run TotalSegmentator models via subprocess instead of python_api.
     Required if calling from e.g. streamlit where python_api does not work properly.
-    Yields (seg_img, stats) for each model. The headneck model is only run if the
-    caller advances the generator past the first yield.
+    Yields (seg_img, stats) for each model. When run_total is True, the headneck
+    model is only run if the caller advances the generator past the first yield.
     """
     quiet_flag = "--quiet" if quiet else ""
     debug_flag = "--debug" if debug else ""
@@ -76,16 +76,17 @@ def run_models_shell(ct_img, device="gpu", quiet=True, debug=False):
         ct_img_path = tmp_dir / "ct.nii.gz"
         nib.save(ct_img, ct_img_path)
 
-        stats_total_path = tmp_dir / "stats_total.json"
-        seg_total_path = tmp_dir / "seg_total.nii.gz"
-        subprocess.call(
-            f"TotalSegmentator -i {ct_img_path} -o {seg_total_path} --ml --fast --save_lowres"
-            f" -s {stats_total_path} -sa median -sii -nr 1 -ns 1 -d {device} {quiet_flag} {debug_flag}",
-            shell=True)
-        seg_img = nib_load_eager(seg_total_path)
-        with open(stats_total_path) as f:
-            stats = json.load(f)
-        yield seg_img, stats
+        if run_total:
+            stats_total_path = tmp_dir / "stats_total.json"
+            seg_total_path = tmp_dir / "seg_total.nii.gz"
+            subprocess.call(
+                f"TotalSegmentator -i {ct_img_path} -o {seg_total_path} --ml --fast --save_lowres"
+                f" -s {stats_total_path} -sa median -sii -nr 1 -ns 1 -d {device} {quiet_flag} {debug_flag}",
+                shell=True)
+            seg_img = nib_load_eager(seg_total_path)
+            with open(stats_total_path) as f:
+                stats = json.load(f)
+            yield seg_img, stats
 
         stats_hn_path = tmp_dir / "stats_hn.json"
         seg_hn_path = tmp_dir / "seg_hn.nii.gz"
@@ -143,19 +144,24 @@ def get_ct_contrast_phase(ct_img, f_type: str = "niigz", model_file: Path = None
                  "internal_jugular_vein_right", "internal_jugular_vein_left"]
 
     if call_via_subprocess:
-        model_gen = run_models_shell(ct_img, device=device, quiet=quiet, debug=debug)
+        model_gen = run_models_shell(
+            ct_img, device=device, quiet=quiet, debug=debug,
+            run_total=(existing_stats is None),
+        )
+        try:
+            if existing_stats is None:
+                yield {"id": 2, "progress": 10, "status": "Running TotalSegmentator model"}
+                _, stats = next(model_gen)
+            else:
+                stats = existing_stats
 
-        if existing_stats is None:
-            yield {"id": 2, "progress": 10, "status": "Running TotalSegmentator model"}
-            _, stats = next(model_gen)
-        else:
-            stats = existing_stats
-
-        if stats["brain"]["volume"] > 100:
-            yield {"id": 3, "progress": 50, "status": "Running headneck model"}
-            _, stats_hn = next(model_gen)
-        else:
-            stats_hn = {organ: {"intensity": 0.0} for organ in organs_hn}
+            if stats["brain"]["volume"] > 100:
+                yield {"id": 3, "progress": 50, "status": "Running headneck model"}
+                _, stats_hn = next(model_gen)
+            else:
+                stats_hn = {organ: {"intensity": 0.0} for organ in organs_hn}
+        finally:
+            model_gen.close()
     else:
         st = time.time()
         if existing_stats is None:
@@ -176,7 +182,7 @@ def get_ct_contrast_phase(ct_img, f_type: str = "niigz", model_file: Path = None
             seg_img_hn, stats_hn = totalsegmentator(ct_img, None, ml=True, fast=False, statistics=True, 
                                                     task="headneck_bones_vessels",
                                                     roi_subset=None, statistics_exclude_masks_at_border=False,
-                                                    quiet=True, stats_aggregation="median",
+                                                    quiet=True, stats_aggregation="median", device=device,
                                                     debug=debug)
             if not quiet:
                 print(f"  took: {time.time()-st:.2f}s")
