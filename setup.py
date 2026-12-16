@@ -48,6 +48,7 @@ setup(name='TotalSegmentator',
             'numpy',
             'SimpleITK',
             'nibabel>=2.3.0',
+            'isal',  # faster .nii.gz reading/writing (totalsegmentator/fast_gzip.py)
             'tqdm>=4.45.0',
             'xvfbwrapper',
             'nnunetv2>=2.9.0,<3',  # streaming inference (nnunetv2.inference.predict_streaming)

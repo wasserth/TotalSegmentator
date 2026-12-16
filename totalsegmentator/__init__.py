@@ -1,0 +1,3 @@
+from totalsegmentator.fast_gzip import enable_isal_for_nibabel
+
+enable_isal_for_nibabel()
