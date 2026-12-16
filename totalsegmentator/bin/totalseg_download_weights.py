@@ -67,7 +67,7 @@ TASK_TO_ID = {
     "vertebrae_body": [305],
     "vertebrae_pp": [803],
     "vertebrae_pp_refined": [803, 305],
-    "face": [303],
+    "face": [840],
     "face_mr": [856],
     "brain_structures": [409, 837],
     "thigh_shoulder_muscles": [857],

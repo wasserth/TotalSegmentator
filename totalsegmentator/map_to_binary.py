@@ -842,7 +842,7 @@ commercial_models = {
     "tissue_types": 481,
     "tissue_types_mr": 935,
     "tissue_4_types": 486,
-    "face": 303,
+    "face": 840,
     "face_mr": 856,
     "brain_structures": 409,
     "coronary_arteries": 509,
