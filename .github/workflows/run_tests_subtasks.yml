@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10"]
+        python-version: ["3.11"]
     steps:
       - uses: actions/checkout@v7
 
@@ -35,6 +35,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install pytest fury "uharfbuzz>=0.52,<0.56.1"
           pip install torch==2.3.0 -f https://download.pytorch.org/whl/cpu
+          pip install git+https://github.com/MIC-DKFZ/nnUNet.git  # nnunetv2>=2.9.0 not on PyPI yet
           pip install .
 
       - name: Run test script

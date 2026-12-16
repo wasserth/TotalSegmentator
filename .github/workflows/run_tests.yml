@@ -38,7 +38,6 @@ jobs:
             libgl1-mesa-dri \
             libxcb-xfixes0-dev \
             mesa-vulkan-drivers \
-            wkhtmltopdf \
             xvfb
           
       - name: Install dependencies
@@ -47,6 +46,7 @@ jobs:
           pip install pytest fury "uharfbuzz>=0.52,<0.56.1" xgboost
           pip install torch==2.6.0 -f https://download.pytorch.org/whl/cpu
           pip install timm monai
+          pip install git+https://github.com/MIC-DKFZ/nnUNet.git  # nnunetv2>=2.9.0 not on PyPI yet
           pip install .
 
       - name: Run test script

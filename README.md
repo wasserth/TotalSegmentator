@@ -20,7 +20,7 @@ If you use it please cite our [Radiology AI paper](https://pubs.rsna.org/doi/10.
 TotalSegmentator works on Ubuntu, Mac, and Windows and on CPU, GPU and MPS.
 
 Install dependencies:
-* Python >= 3.10
+* Python >= 3.11
 * [PyTorch](http://pytorch.org/) >= 2.0.0
 * [nnU-Net](https://github.com/MIC-DKFZ/nnUNet) >= 2.9.0 (streaming inference). Until nnU-Net 2.9.0 is on PyPI, install it from GitHub first: `pip install git+https://github.com/MIC-DKFZ/nnUNet.git`
 

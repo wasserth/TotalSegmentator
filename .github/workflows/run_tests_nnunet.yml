@@ -40,6 +40,7 @@ jobs:
         python -m pip install --upgrade pip
         pip install pytest
         pip install torch==2.5.0 -f https://download.pytorch.org/whl/cpu
+        pip install git+https://github.com/MIC-DKFZ/nnUNet.git  # nnunetv2>=2.9.0 not on PyPI yet
         pip install .
 
     - name: Install dependencies on Windows / MacOS
@@ -48,6 +49,7 @@ jobs:
         python -m pip install --upgrade pip
         pip install pytest
         pip install torch==2.5.0
+        pip install git+https://github.com/MIC-DKFZ/nnUNet.git  # nnunetv2>=2.9.0 not on PyPI yet
         pip install .
 
     - name: Run test script

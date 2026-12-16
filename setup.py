@@ -8,7 +8,7 @@ setup(name='TotalSegmentator',
         url='https://github.com/wasserth/TotalSegmentator',
         author='Jakob Wasserthal',
         author_email='jakob.wasserthal@usb.ch',
-        python_requires='>=3.9',
+        python_requires='>=3.11',
         license='Apache 2.0',
         packages=find_packages(),
         package_data={"totalsegmentator": 
