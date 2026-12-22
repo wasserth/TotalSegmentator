@@ -6,7 +6,7 @@ on:
 jobs:
 
   run-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # the reports need wkhtmltopdf, which is not packaged anymore in ubuntu 26.04
     strategy:
       matrix:
         python-version: ["3.12"]  # save action minutes; not relevant: for open source unlimited minutes
@@ -38,6 +38,7 @@ jobs:
             libgl1-mesa-dri \
             libxcb-xfixes0-dev \
             mesa-vulkan-drivers \
+            wkhtmltopdf \
             xvfb
           
       - name: Install dependencies

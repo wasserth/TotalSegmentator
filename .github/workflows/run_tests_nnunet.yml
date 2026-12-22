@@ -12,6 +12,11 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
         python-version: ["3.11", "3.12"]
         torch-version: ["2.5.0", "2.16.0"]
+        exclude:  # only one macOS runner is available at a time; queued macOS jobs get cancelled
+          - os: macos-latest
+            python-version: "3.11"
+          - os: macos-latest
+            torch-version: "2.5.0"
     runs-on: ${{ matrix.os }}
     name: run-tests (${{ matrix.os }}, py${{ matrix.python-version }}, torch ${{ matrix.torch-version }})
 
