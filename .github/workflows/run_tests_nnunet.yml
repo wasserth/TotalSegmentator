@@ -7,11 +7,13 @@ jobs:
 
   run-tests:
     strategy:
+      fail-fast: false  # fast test: run every configuration to the end, so a failure does not hide the others
       matrix:
-        # os: [ubuntu-latest, windows-latest, macos-latest]  # fails on windows until https://github.com/MIC-DKFZ/nnUNet/issues/2396 is resolved
-        os: [ubuntu-latest, macos-latest]
-        python-version: ["3.11"]
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.11", "3.12"]
+        torch-version: ["2.5.0", "2.16.0"]
     runs-on: ${{ matrix.os }}
+    name: run-tests (${{ matrix.os }}, py${{ matrix.python-version }}, torch ${{ matrix.torch-version }})
 
     steps:
     - uses: actions/checkout@v7
@@ -39,7 +41,7 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install pytest
-        pip install torch==2.5.0 -f https://download.pytorch.org/whl/cpu
+        pip install torch==${{ matrix.torch-version }} -f https://download.pytorch.org/whl/cpu
         pip install git+https://github.com/MIC-DKFZ/nnUNet.git  # nnunetv2>=2.9.0 not on PyPI yet
         pip install .
 
@@ -48,7 +50,7 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install pytest
-        pip install torch==2.5.0
+        pip install torch==${{ matrix.torch-version }}
         pip install git+https://github.com/MIC-DKFZ/nnUNet.git  # nnunetv2>=2.9.0 not on PyPI yet
         pip install .
 
