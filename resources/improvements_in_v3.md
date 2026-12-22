@@ -10,16 +10,17 @@ In v3 we did the following improvements:
 
 * `appendicular_bones_highres` task: Same classes as `appendicular_bones`, trained at 0.75 x 0.75 x 1.0mm. Takes more RAM, GPU memory and runtime than the 1.5mm model.
 
-If you need the same segmentation results as in v2, you can use the task `total_v2` and `total_mr_v2`. This runs the old models from v2.
+If you need the same segmentation results as in v2, you can use the task `total_v2` and `total_v2_mr`. This runs the old models from v2.
 
 
 ## Breaking changes from v2 to v3
 * `total` task: class 26 is vertebrae_L6 instead of vertebrae_S1. So most of the time vertebrae_L6 is empty since most people on have 5 lumbar vertebrae. `sacrum` contains the full sacrum now. In the past `vertebrae_S1` contained parts of the sacrum and contained L6 if present. The new behaviour is more intuitive.
-* (for `total_mr` everything stayed the same)
+* `total` task: new classes `rib_left_13` (104) and `rib_right_13` (117). The ids of the right ribs, `sternum` and `costal_cartilages` increase accordingly.
+* `total_mr` task: `vertebrae` and `intervertebral_discs` are replaced by the individual vertebrae `vertebrae_C1` ... `vertebrae_L6` (ids 19-43). The ids of all following classes increase accordingly.
 
 
 ## Speed improvements
-* We added a new option `--model_size small` which uses a model with less feature maps. This reduces runtime and memory usage. On GPU this makes less of a difference since runtime is dominated by pre/postprocessing. On CPU it is about 2.5x faster. `--model_size small` leads to reduced accuracy but is still better than using `--fast` which uses a lower-resolution model. Measured runtime, RAM and GPU memory for these options (and for `total_highres`) are in [runtime_v3.0.1.md](runtime_v3.0.1.md).
+* Measured runtime, RAM and GPU memory (also for `total_highres`) are in [runtime_v3.0.1.md](runtime_v3.0.1.md).
 
 * We improved inference runtime and peak RAM by keeping nnU-Net inputs and predictions in memory, overlapping the first model load with input resampling, merging multi-model and split-image outputs in memory, and avoiding unnecessary full-volume copies and float64 conversions. See [runtime_improvements.md](runtime_improvements.md) for improvement in numbers.
 
@@ -31,12 +32,10 @@ Dice score and normalised surface distance (NSD, distance threshold 3 mm) for th
 | Setting                                      | Dice  | NSD   |
 | -------------------------------------------- | ----- | ----- |
 | default (1.5 mm)                             | 0.924 | 0.96  |
-| default + `--model_size small`               | 0.888 | 0.93  |
 | `--fast` (3 mm)                              | 0.846 | 0.933 |
 | `--fastest` (6 mm)                           | 0.667 | 0.831 |
-| `--fast` (3 mm) + `--model_size small`       | 0.804 | 0.904 |
 
-So basically `default` is best. If you need faster use `--model_size small` and if you need even faster use `--fast`. If you need even faster use `--fast --model_size small`. Only use `--fastest` to find very rough positions of structures.
+So basically `default` is best. If you need faster use `--fast`. Only use `--fastest` to find very rough positions of structures.
 
 
 ## Public dataset

@@ -128,17 +128,19 @@ def test_roi_examples():
     assert P.get_roi("lung_vessels", P.get_task_config("lung_vessels", quiet=True))["margin"] == [20, 20, 20]
 
 
-def test_total_is_one_model_and_total_5parts_five():
-    assert P.get_task_config("total", quiet=True)["task_id"] == 839
-    assert P.get_task_config("total_5parts", quiet=True)["task_id"] == [831, 832, 833, 834, 835]
-    for mode in ("fast", "fastest"):
-        assert P.get_task_config("total", mode, quiet=True) == P.get_task_config("total_5parts", mode, quiet=True)
-    assert class_map["total"] == class_map["total_5parts"]
-    # the small models exist for the five parts and the low resolution models, not for the one model
-    P.get_task_config("total_5parts", quiet=True, model_size="small")
-    P.get_task_config("total", "fast", quiet=True, model_size="small")
-    with pytest.raises(ValueError, match="model_size"):
-        P.get_task_config("total", quiet=True, model_size="small")
+def test_total_is_one_model_and_total_5parts_LEGACY_five():
+    # total / total_mr: one dataset, its 1.5 / 3 / 6 mm configurations, resampled by nnU-Net
+    for task, task_id in (("total", 825), ("total_mr", 865)):
+        plans = {mode: P.get_task_config(task, mode, quiet=True) for mode in ("default", "fast", "fastest")}
+        assert {c["task_id"] for c in plans.values()} == {task_id}
+        assert [c["plans"] for c in plans.values()] == ["nnUNetPlans_torchres", "nnUNetPlans_3mm", "nnUNetPlans_6mm"]
+        assert all(c["input_resampling"] == "plans" for c in plans.values())
+    assert P.get_task_config("total_5parts_LEGACY", quiet=True)["task_id"] == [831, 832, 833, 834, 835]
+    assert P.get_task_config("total_5parts_LEGACY", "fast", quiet=True)["task_id"] == 836
+    # v3.1: total has rib 13, total_5parts_LEGACY the 117 classes of v3.0
+    assert len(class_map["total"]) == 119 and len(class_map["total_5parts_LEGACY"]) == 117
+    assert set(class_map["total"].values()) - set(class_map["total_5parts_LEGACY"].values()) == {"rib_left_13",
+                                                                                                 "rib_right_13"}
 
 
 def test_total_highres_crops_to_the_body_with_3mm(monkeypatch):
@@ -388,8 +390,6 @@ def test_wrong_arguments_fail_before_anything_runs(liver_vessels):
     image = nib.Nifti1Image(np.zeros((8, 8, 8), dtype=np.int16), np.eye(4))
     with pytest.raises(ValueError, match="one output per input"):
         ts.predict([image, image, image], "out")                # not ['o', 'u', 't']
-    with pytest.raises(ValueError, match="model_size"):
-        P.get_task_config("total", "fast", quiet=True, model_size="Small")
     assert rough.shapes == []
 
 

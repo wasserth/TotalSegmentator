@@ -52,9 +52,10 @@ roi_groups = {
          "gluteus_maximus_left", "gluteus_maximus_right"],
         ["rib_left_1", "rib_left_2", "rib_left_3", "rib_left_4", "rib_left_5", "rib_left_6",
          "rib_left_7", "rib_left_8", "rib_left_9", "rib_left_10", "rib_left_11", "rib_left_12",
+         "rib_left_13",
          "rib_right_1", "rib_right_2", "rib_right_3", "rib_right_4", "rib_right_5", "rib_right_6",
          "rib_right_7", "rib_right_8", "rib_right_9", "rib_right_10", "rib_right_11",
-         "rib_right_12", "urinary_bladder", "duodenum",
+         "rib_right_12", "rib_right_13", "urinary_bladder", "duodenum",
          "gluteus_minimus_left", "gluteus_minimus_right", "sternum", "costal_cartilages"],
         ["liver", "autochthon_left", "autochthon_right", "iliopsoas_left", "iliopsoas_right",
         #  "heart_ventricle_left", "heart_ventricle_right", "pulmonary_artery",
@@ -62,6 +63,27 @@ roi_groups = {
          "superior_vena_cava", "brachiocephalic_vein_left", "brachiocephalic_vein_right"]
     ],
     "total_mr": [
+        ["humerus_left", "humerus_right", "femur_left", "femur_right",
+        "hip_left", "hip_right", "sacrum",
+        "autochthon_left", "autochthon_right", "iliopsoas_left", "iliopsoas_right",
+        "gluteus_medius_left", "gluteus_medius_right", "gluteus_minimus_left", "gluteus_minimus_right",
+        "gluteus_maximus_left", "gluteus_maximus_right",
+        "scapula_left", "scapula_right", "clavicula_left", "clavicula_right"],
+        ["vertebrae_C1", "vertebrae_C2", "vertebrae_C3", "vertebrae_C4", "vertebrae_C5", "vertebrae_C6",
+         "vertebrae_C7", "vertebrae_T1", "vertebrae_T2", "vertebrae_T3", "vertebrae_T4", "vertebrae_T5",
+         "vertebrae_T6", "vertebrae_T7", "vertebrae_T8", "vertebrae_T9", "vertebrae_T10", "vertebrae_T11",
+         "vertebrae_T12", "vertebrae_L1", "vertebrae_L2", "vertebrae_L3", "vertebrae_L4", "vertebrae_L5",
+         "vertebrae_L6", "spinal_cord"],
+        ["iliac_artery_left", "iliac_artery_right", "iliac_vena_left", "iliac_vena_right",
+        "aorta", "inferior_vena_cava", "portal_vein_and_splenic_vein",
+        "heart", "esophagus", "stomach", "duodenum", "colon", "small_bowel", "urinary_bladder"],
+        ["lung_left", "lung_right", "liver",
+        "spleen", "gallbladder", "pancreas",
+        "kidney_right", "kidney_left",
+        "adrenal_gland_right", "adrenal_gland_left",
+        "brain", "prostate"],
+    ],
+    "total_v2_mr": [
         ["humerus_left", "humerus_right", "femur_left", "femur_right", 
         "hip_left", "hip_right", "sacrum",
         "vertebrae", "intervertebral_discs",
@@ -323,13 +345,13 @@ roi_groups = {
     ]
 }
 
+roi_groups["total_5parts_LEGACY"] = [[roi for roi in roi_group if roi in class_map["total_5parts_LEGACY"].values()]
+                               for roi_group in roi_groups["total"]]
 roi_groups["total_v2"] = [
     ["vertebrae_S1" if roi == "vertebrae_L6" else roi for roi in roi_group]
-    for roi_group in roi_groups["total"]
+    for roi_group in roi_groups["total_5parts_LEGACY"]
 ]
-roi_groups["total_highres"] = roi_groups["total"]
-roi_groups["total_5parts"] = roi_groups["total"]
-roi_groups["total_v2_mr"] = roi_groups["total_mr"]
+roi_groups["total_highres"] = roi_groups["total_5parts_LEGACY"]
 roi_groups["vertebrae_pp_refined"] = roi_groups["vertebrae_pp"]
 roi_groups["appendicular_bones_highres"] = roi_groups["appendicular_bones"]
 

@@ -90,7 +90,7 @@ and only the five lung-lobe classes. The first three commands also used
 ## Summary
 
 - If you have a GPU: use default mode
-- If you have only CPU or MPS (Mac): use `--model_size small` or if you need even faster use `--fast`
+- If you have only CPU or MPS (Mac): use `--fast` (`-ms small` was removed after these measurements)
 - If you do not need all classes, use `--roi_subset`. This makes a huge difference in runtime.
 - Every task resamples its segmentation from the logits to the input resolution (smooth outlines; `-ho` before)
 - `total_highres` uses much more RAM, GPU memory and time. Do not run it on large CTs, and do not run it on CPU/MPS. In 99% of the cases default mode is sufficient for your needs.

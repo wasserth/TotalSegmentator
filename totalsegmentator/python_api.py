@@ -122,7 +122,7 @@ def totalsegmentator(input: Union[str, Path, Nifti1Image], output: Union[str, Pa
                      statistics_exclude_masks_at_border=True, no_derived_masks=False, v1_order=False, fastest=False,
                      roi_subset_robust=None, stats_aggregation="mean", remove_small_blobs=False,
                      statistics_normalized_intensities=False, robust_crop=False, debug=False, report=None,
-                     statistics_extra=False, model_size="big", save_probabilities: Union[str, Path, None]=None):
+                     statistics_extra=False, save_probabilities: Union[str, Path, None]=None):
     """
     Run TotalSegmentator from within python.
 
@@ -180,8 +180,7 @@ def totalsegmentator(input: Union[str, Path, Nifti1Image], output: Union[str, Pa
         roi_subset, robust_crop = roi_subset_robust, True
     try:
         with TotalSegmentatorPredictor(task, fast=fast, fastest=fastest, device=device, quiet=quiet, verbose=verbose,
-                                       robust_crop=robust_crop, model_size=model_size,
-                                       license_number=license_number) as predictor:
+                                       robust_crop=robust_crop, license_number=license_number) as predictor:
             if not get_config_key("statistics_disclaimer_shown"):  # True if not set (None) or set to False
                 print("TotalSegmentator sends anonymous usage statistics. If you want to disable it check the documentation.")
                 set_config_key("statistics_disclaimer_shown", True)

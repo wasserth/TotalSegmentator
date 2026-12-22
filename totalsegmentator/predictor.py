@@ -60,15 +60,14 @@ from totalsegmentator.statistics import get_basic_statistics
 # images read and preprocessed ahead of the GPU by predict()'s loader thread (see there)
 READ_AHEAD = 2
 
-TOTAL_TASKS = ("total", "total_5parts", "total_v2", "total_mr", "total_v2_mr")
+TOTAL_TASKS = ("total", "total_5parts_LEGACY", "total_v2", "total_mr", "total_v2_mr")
 
 # Multi-model tasks: ({part: {label id in that part's model: class}}, {model: part}). The label maps of the parts are
 # merged in the order of the task's "task_id" list; where two parts disagree the later one wins.
 PART_MAPS = {
-    "total_5parts": (class_map_5_parts, map_taskid_to_partname_ct),
+    "total_5parts_LEGACY": (class_map_5_parts, map_taskid_to_partname_ct),
     "total_v2": (class_map_5_parts_total_v2, map_taskid_to_partname_ct),
     "total_highres": (class_map_5_parts, map_taskid_to_partname_ct),
-    "total_mr": (class_map_parts_mr, map_taskid_to_partname_mr),
     "total_v2_mr": (class_map_parts_mr, map_taskid_to_partname_mr),
     "headneck_muscles": (class_map_parts_headneck_muscles, map_taskid_to_partname_headneck_muscles),
 }
@@ -92,10 +91,9 @@ def show_license_info():
         sys.exit(1)
 
 
-def get_task_config(task: str, mode: str = "default", quiet: bool = False, model_size: str = "big") -> dict:
+def get_task_config(task: str, mode: str = "default", quiet: bool = False) -> dict:
     """The configuration of a task in a mode ('default', 'fast' or 'fastest'): DEFAULT_CONFIG updated with
-    TASK_CONFIGS[task]. model_size 'small': the variant of the models with fewer filters (exists for 'total_5parts'
-    and the --fast model of 'total')."""
+    TASK_CONFIGS[task]."""
     if task not in TASK_CONFIGS:
         raise ValueError(f"Unknown task: {task}")
     config = DEFAULT_CONFIG.copy()
@@ -111,13 +109,6 @@ def get_task_config(task: str, mode: str = "default", quiet: bool = False, model
             raise ValueError(f"task {task} does not work with option --fast")
         config.update({k: v for k, v in raw_task.items() if k != "info_msg"})
     config.setdefault("step_size", 0.8 if task in TOTAL_TASKS else 0.5)
-    if model_size not in ("big", "small"):
-        raise ValueError("model_size must be 'big' or 'small'.")
-    if model_size == "small":
-        if not (task == "total_5parts" or (task == "total" and mode != "default")):
-            raise ValueError("model_size='small' is currently only supported for task 'total_5parts' and for task "
-                             "'total' with --fast.")
-        config["plans"] = "nnUNetResEncUNetLPlans_8"
     if "info_msg" in raw_task and not quiet:
         print(raw_task["info_msg"])
     if raw_task.get("commercial"):
@@ -467,7 +458,7 @@ class TotalSegmentatorPredictor:
 
     def __init__(self, task: str = "total", fast: bool = False, fastest: bool = False, device="gpu",
                  quiet: bool = False, verbose: bool = False, compile: Union[bool, str] = "auto",
-                 robust_crop: bool = False, model_size: str = "big", nr_thr_export: int = 3,
+                 robust_crop: bool = False, nr_thr_export: int = 3,
                  license_number: Optional[str] = None):
         from nnunetv2.imageio.nibabel_reader_writer import NibabelIOWithReorient
         from totalsegmentator.python_api import select_device, validate_device_type_api
@@ -482,7 +473,7 @@ class TotalSegmentatorPredictor:
         if license_number is not None:
             set_license_number(license_number)
         self.mode = "fast" if fast else "fastest" if fastest else "default"
-        self._config = get_task_config(task, self.mode, quiet, model_size)   # prints the task's messages
+        self._config = get_task_config(task, self.mode, quiet)   # prints the task's messages
         # every model gets the image in canonical (RAS) orientation, in the axis order of nnU-Net's readers
         self.reader = NibabelIOWithReorient()
         self._models: dict[tuple, Model] = {}
@@ -682,7 +673,7 @@ class TotalSegmentatorPredictor:
             Path(save_probabilities).parent.mkdir(parents=True, exist_ok=True)
         output_types = [output_type] if isinstance(output_type, str) else list(output_type)
         outputs = [output_file(o, ml, output_types) for o in outputs]
-        v1_order = v1_order and self.task in ("total", "total_5parts", "total_v2")
+        v1_order = v1_order and self.task in ("total", "total_5parts_LEGACY", "total_v2")
         label_map = class_map["total_v1"] if v1_order else class_map[self.task]
         if roi_subset is not None:
             label_map = {k: v for k, v in label_map.items() if v in roi_subset}

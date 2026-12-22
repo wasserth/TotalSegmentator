@@ -43,7 +43,7 @@ TotalSegmentator -i mri.nii.gz -o seg.nii.gz --task total_mr
 
 > Note: The input can also be a folder of Nifti files. All of them are segmented in one run, with the models loaded only once, which is much faster than one call per image. `-o` then has to be a folder.
 
-> Note: If you run on CPU use the option `--fast` (uses lower resolution) or `--model_size small` (uses smaller model) or `--roi_subset` to greatly improve runtime. If you run on a M-series Mac use `--device mps` for great speedup.
+> Note: If you run on CPU use the option `--fast` (uses lower resolution) or `--roi_subset` to greatly improve runtime. If you run on a M-series Mac use `--device mps` for great speedup.
 
 > Note: This is not a medical device and is not intended for clinical usage. However, it is part of several FDA-approved products, where it has been certified as a component of the overall system.
 
@@ -55,10 +55,9 @@ TotalSegmentator -i mri.nii.gz -o seg.nii.gz --task total_mr
 Next to the default task (`total`) there are more subtasks with more classes. If the taskname ends with `_mr` it works for MR images, otherwise for CT images.
 
 Openly available for any usage (Apache-2.0 license):
-* **total**: default task containing 117 main classes in one model (see [here](https://github.com/wasserth/TotalSegmentator#class-details) for a list of classes; see [here](resources/class_details.md) for more details). The weights of this model are licensed under CC BY 4.0
-* **total_5parts**: the 117 classes of `total` with five models (the previous `total`)
+* **total**: default task containing 119 main classes in one model (see [here](https://github.com/wasserth/TotalSegmentator#class-details) for a list of classes; see [here](resources/class_details.md) for more details). The weights of this model are licensed under CC BY 4.0
 * **total_v2**: previous `total` model for backward compatibility 
-* **total_mr**: default task containing 50 main classes on MR images (see [here](https://github.com/wasserth/TotalSegmentator#class-details) for a list of classes)
+* **total_mr**: default task containing 73 main classes on MR images (see [here](https://github.com/wasserth/TotalSegmentator#class-details) for a list of classes)
 * **total_v2_mr**: previous `total_mr` model for backward compatibility 
 * **lung_vessels**: lung_arteries, lung_veins, lung_airways, lung_airways_wall (partly based on [paper](https://www.nature.com/articles/s41597-025-06074-6), also cite [paper](https://arxiv.org/abs/2404.03010))
 * **lung_vessels_LEGACY**: lung_vessels, lung_trachea_bronchia (cite [paper](https://www.sciencedirect.com/science/article/pii/S0720048X22001097))
@@ -88,7 +87,7 @@ Openly available for any usage (Apache-2.0 license):
 * **liver_lesions_mr**: liver_lesions (for MR images) (cite [paper](https://doi.org/10.1007/s10278-025-01716-y), download [training dataset](https://doi.org/10.5281/zenodo.20272347))*
 * **vertebrae_pp**: vertebral bodies C1-L5 with per-vertebra labels (a lot less segmentation errors than vertebrae segmentations from `total` task because of added postprocessing)
 * **vertebrae_pp_refined**: vertebral bodies C1-L5 with per-vertebra labels, refined with the `vertebrae_body` mask for sharper borders (borders are more accurate than in `vertebrae_pp` but has longer runtime)
-* **vertebrae_body**: vertebral body of all vertebrae (without the vertebral arch), intervertebral_discs (for MR this is part of the `total_mr` task)
+* **vertebrae_body**: vertebral body of all vertebrae (without the vertebral arch), intervertebral_discs (for MR this is part of the `total_v2_mr` task)
 * **thigh_shoulder_muscles**: quadriceps_femoris_left, quadriceps_femoris_right, thigh_medial_compartment_left, thigh_medial_compartment_right, thigh_posterior_compartment_left, thigh_posterior_compartment_right, sartorius_left, sartorius_right, deltoid, supraspinatus, infraspinatus, subscapularis, coracobrachial, trapezius, pectoralis_minor, serratus_anterior, teres_major, triceps_brachii
 * **thigh_shoulder_muscles_mr**: quadriceps_femoris_left, quadriceps_femoris_right, thigh_medial_compartment_left, thigh_medial_compartment_right, thigh_posterior_compartment_left, thigh_posterior_compartment_right, sartorius_left, sartorius_right, deltoid, supraspinatus, infraspinatus, subscapularis, coracobrachial, trapezius, pectoralis_minor, serratus_anterior, teres_major, triceps_brachii (for MR images)
 * **aortic_dissection**: aorta_true_lumen, aorta_false_lumen (for contrast-enhanced CT)*
@@ -98,7 +97,7 @@ Openly available for any usage (Apache-2.0 license):
 
 
 Available with a license (free licenses available for non-commercial usage [here](https://backend.totalsegmentator.com/license-academic/). For a commercial license contact jakob.wasserthal@usb.ch):
-* **total_highres**: same 117 classes as `total`, but at submillimeter resolution instead of 1.5mm
+* **total_highres**: same classes as `total` (except rib_left_13 / rib_right_13), but at submillimeter resolution instead of 1.5mm
 * **heartchambers_highres**: myocardium, atrium_left, ventricle_left, atrium_right, ventricle_right, aorta, pulmonary_artery (trained on sub-millimeter resolution; [details](resources/heartchambers_highres_details.md))
 * **appendicular_bones**: patella, tibia, fibula, tarsal, metatarsal, phalanges_feet, ulna, radius, carpal, metacarpal, phalanges_hand
 * **appendicular_bones_highres**: same classes as `appendicular_bones`, but at submillimeter resolution instead of 1.5mm
@@ -132,7 +131,6 @@ Thank you to [INGEDATA](https://www.ingedata.ai/) for providing a team of radiol
 ### Advanced settings
 * `--device`: Choose `cpu` or `gpu` or `gpu:X`
 * `--fast`: For faster runtime and less memory requirements use this option. It will run a lower resolution model (3mm instead of 1.5mm).
-* `--model_size small`: Use a smaller model (less filters) to reduce runtime (especially on CPU). (Only works for `total_5parts` and `total` + `--fast`)
 * `--roi_subset`: Takes a space-separated list of class names (e.g. `spleen colon brain`) and only predicts those classes. Saves a lot of runtime and memory. Might be less accurate especially for small classes (e.g. prostate). With `--fast` or `--fastest` no cropping is done (the low resolution model runs on the whole image and only the selected classes are saved).
 * `--multilabel` / `-ml` `auto|multilabel|binary`: `multilabel` saves one nifti file containing all labels, `binary` saves one file for each class. The default `auto` uses `multilabel` if `-o` is a file path (ending with `.nii`, `.nii.gz` or `.dcm`) or `-i` is a folder of Nifti images, and `binary` if `-o` is a directory. `-ml` without a value is the same as `auto`. Multilabel saves runtime during saving of nifti files. (see [here](https://github.com/wasserth/TotalSegmentator#class-details) for index to class name mapping).
 * `--output_type`: This will output the segmentation as DICOM. Supported are `dicom_seg` requires (`pip install highdicom`) and `dicom_rtstruct` requires (`pip install rt_utils`).
@@ -514,20 +512,22 @@ For some classes they differ which you can see in the table below.
 |   101 | rib\_left\_10                    |                             |
 |   102 | rib\_left\_11                    |                             |
 |   103 | rib\_left\_12                    |                             |
-|   104 | rib\_right\_1                    |                             |
-|   105 | rib\_right\_2                    |                             |
-|   106 | rib\_right\_3                    |                             |
-|   107 | rib\_right\_4                    |                             |
-|   108 | rib\_right\_5                    |                             |
-|   109 | rib\_right\_6                    |                             |
-|   110 | rib\_right\_7                    |                             |
-|   111 | rib\_right\_8                    |                             |
-|   112 | rib\_right\_9                    |                             |
-|   113 | rib\_right\_10                   |                             |
-|   114 | rib\_right\_11                   |                             |
-|   115 | rib\_right\_12                   |                             |
-|   116 | sternum                          |                             |
-|   117 | costal\_cartilages               |                             |
+|   104 | rib\_left\_13                    |                             |
+|   105 | rib\_right\_1                    |                             |
+|   106 | rib\_right\_2                    |                             |
+|   107 | rib\_right\_3                    |                             |
+|   108 | rib\_right\_4                    |                             |
+|   109 | rib\_right\_5                    |                             |
+|   110 | rib\_right\_6                    |                             |
+|   111 | rib\_right\_7                    |                             |
+|   112 | rib\_right\_8                    |                             |
+|   113 | rib\_right\_9                    |                             |
+|   114 | rib\_right\_10                   |                             |
+|   115 | rib\_right\_11                   |                             |
+|   116 | rib\_right\_12                   |                             |
+|   117 | rib\_right\_13                   |                             |
+|   118 | sternum                          |                             |
+|   119 | costal\_cartilages               |                             |
 
 **Class map for task `total_mr`:**
 
@@ -552,35 +552,58 @@ For some classes they differ which you can see in the table below.
 |    16 | urinary\_bladder                 |                        |
 |    17 | prostate                         |                        |
 |    18 | sacrum                           |                        |
-|    19 | vertebrae                        |                        |
-|    20 | intervertebral\_discs            |                        |
-|    21 | spinal\_cord                     |                        |
-|    22 | heart                            |                        |
-|    23 | aorta                            |                        |
-|    24 | inferior\_vena\_cava             |                        |
-|    25 | portal\_vein\_and\_splenic\_vein | hepatic portal vein    |
-|    26 | iliac\_artery\_left              | common iliac artery    |
-|    27 | iliac\_artery\_right             | common iliac artery    |
-|    28 | iliac\_vena\_left                | common iliac vein      |
-|    29 | iliac\_vena\_right               | common iliac vein      |
-|    30 | humerus\_left                    |                        |
-|    31 | humerus\_right                   |                        |
-|    32 | scapula\_left                    |                        |
-|    33 | scapula\_right                   |                        |
-|    34 | clavicula\_left                  |                        |
-|    35 | clavicula\_right                 |                        |
-|    36 | femur\_left                      |                        |
-|    37 | femur\_right                     |                        |
-|    38 | hip\_left                        |                        |
-|    39 | hip\_right                       |                        |
-|    40 | gluteus\_maximus\_left           | gluteus maximus muscle |
-|    41 | gluteus\_maximus\_right          | gluteus maximus muscle |
-|    42 | gluteus\_medius\_left            | gluteus medius muscle  |
-|    43 | gluteus\_medius\_right           | gluteus medius muscle  |
-|    44 | gluteus\_minimus\_left           | gluteus minimus muscle |
-|    45 | gluteus\_minimus\_right          | gluteus minimus muscle |
-|    46 | autochthon\_left                 |                        |
-|    47 | autochthon\_right                |                        |
-|    48 | iliopsoas\_left                  | iliopsoas muscle       |
-|    49 | iliopsoas\_right                 | iliopsoas muscle       |
-|    50 | brain                            |                        |
+|    19 | vertebrae\_C1                    |                        |
+|    20 | vertebrae\_C2                    |                        |
+|    21 | vertebrae\_C3                    |                        |
+|    22 | vertebrae\_C4                    |                        |
+|    23 | vertebrae\_C5                    |                        |
+|    24 | vertebrae\_C6                    |                        |
+|    25 | vertebrae\_C7                    |                        |
+|    26 | vertebrae\_T1                    |                        |
+|    27 | vertebrae\_T2                    |                        |
+|    28 | vertebrae\_T3                    |                        |
+|    29 | vertebrae\_T4                    |                        |
+|    30 | vertebrae\_T5                    |                        |
+|    31 | vertebrae\_T6                    |                        |
+|    32 | vertebrae\_T7                    |                        |
+|    33 | vertebrae\_T8                    |                        |
+|    34 | vertebrae\_T9                    |                        |
+|    35 | vertebrae\_T10                   |                        |
+|    36 | vertebrae\_T11                   |                        |
+|    37 | vertebrae\_T12                   |                        |
+|    38 | vertebrae\_L1                    |                        |
+|    39 | vertebrae\_L2                    |                        |
+|    40 | vertebrae\_L3                    |                        |
+|    41 | vertebrae\_L4                    |                        |
+|    42 | vertebrae\_L5                    |                        |
+|    43 | vertebrae\_L6                    |                        |
+|    44 | spinal\_cord                     |                        |
+|    45 | heart                            |                        |
+|    46 | aorta                            |                        |
+|    47 | inferior\_vena\_cava             |                        |
+|    48 | portal\_vein\_and\_splenic\_vein | hepatic portal vein    |
+|    49 | iliac\_artery\_left              | common iliac artery    |
+|    50 | iliac\_artery\_right             | common iliac artery    |
+|    51 | iliac\_vena\_left                | common iliac vein      |
+|    52 | iliac\_vena\_right               | common iliac vein      |
+|    53 | humerus\_left                    |                        |
+|    54 | humerus\_right                   |                        |
+|    55 | scapula\_left                    |                        |
+|    56 | scapula\_right                   |                        |
+|    57 | clavicula\_left                  |                        |
+|    58 | clavicula\_right                 |                        |
+|    59 | femur\_left                      |                        |
+|    60 | femur\_right                     |                        |
+|    61 | hip\_left                        |                        |
+|    62 | hip\_right                       |                        |
+|    63 | gluteus\_maximus\_left           | gluteus maximus muscle |
+|    64 | gluteus\_maximus\_right          | gluteus maximus muscle |
+|    65 | gluteus\_medius\_left            | gluteus medius muscle  |
+|    66 | gluteus\_medius\_right           | gluteus medius muscle  |
+|    67 | gluteus\_minimus\_left           | gluteus minimus muscle |
+|    68 | gluteus\_minimus\_right          | gluteus minimus muscle |
+|    69 | autochthon\_left                 |                        |
+|    70 | autochthon\_right                |                        |
+|    71 | iliopsoas\_left                  | iliopsoas muscle       |
+|    72 | iliopsoas\_right                 | iliopsoas muscle       |
+|    73 | brain                            |                        |

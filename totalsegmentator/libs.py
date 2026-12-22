@@ -299,7 +299,8 @@ def combine_masks(mask_dir, class_type, multilabel=False):
 
     returns: nibabel image
     """
-    rib_classes = [f"rib_left_{idx}" for idx in range(1, 13)] + [f"rib_right_{idx}" for idx in range(1, 13)]  # + ["sternum",]
+    rib_classes = [f"rib_left_{idx}" for idx in range(1, 14)] + [f"rib_right_{idx}" for idx in range(1, 14)]  # + ["sternum",]
+    optional = {"rib_left_13", "rib_right_13"}  # not in the output of total_5parts_LEGACY / total_v2
     if class_type == "ribs":
         masks = rib_classes
     elif class_type == "vertebrae":
@@ -323,7 +324,8 @@ def combine_masks(mask_dir, class_type, multilabel=False):
     if mask_dir.is_file():
         img, label_map = load_multilabel_nifti(mask_dir)  # label_map: {id:name}
         label_map_inv = {name: id for id, name in label_map.items()}
-        target_label_ids = [label_map_inv[mask_name] for mask_name in masks]
+        target_label_ids = [label_map_inv[mask_name] for mask_name in masks
+                            if mask_name in label_map_inv or mask_name not in optional]
         img_data = img.get_fdata()
         combined = np.zeros(img_data.shape, dtype=np.uint8)
         for label_id in target_label_ids:
@@ -331,6 +333,7 @@ def combine_masks(mask_dir, class_type, multilabel=False):
         combined_img = nib.Nifti1Image(combined, img.affine)
     else:
         ref_img = None
+        masks = [mask for mask in masks if (mask_dir / f"{mask}.nii.gz").exists() or mask not in optional]
         for mask in masks:
             if (mask_dir / f"{mask}.nii.gz").exists():
                 ref_img = nib.load(mask_dir / f"{masks[0]}.nii.gz")

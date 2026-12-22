@@ -22,7 +22,7 @@ use. The runtime goes up, by a lot for tasks with many classes (see
 Limitations:
 
 - one image per call (not a folder of images)
-- tasks with one model only. Tasks that combine several models (`total_5parts`, `total_v2`, `total_mr`, `total_v2_mr`,
+- tasks with one model only. Tasks that combine several models (`total_5parts_LEGACY`, `total_v2`, `total_v2_mr`,
   `total_highres`, `headneck_muscles`) raise an error; their `--fast` / `--fastest` models are single models and work.
 - the probabilities are those of the model, before TotalSegmentator's postprocessing (e.g. removal of auxiliary
   classes, `--remove_small_blobs`, `--roi_subset` filtering, the `vertebrae_pp` relabelling). The `--roi_subset` filtering

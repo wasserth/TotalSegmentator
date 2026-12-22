@@ -128,10 +128,6 @@ def main():
                              "Run 'totalseg_info --list-tasks' to see all options.",
                         default="total")
 
-    parser.add_argument("-ms", "--model_size", choices=["big", "small"], default="big",
-                        help="Select model size. Currently only affects task 'total_5parts' and task "
-                             "'total' with --fast: 'small' uses model with less parameters. Default: big.")
-
     parser.add_argument("-rs", "--roi_subset", type=str, nargs="+",
                         help="Define a subset of classes to save (space separated list of class names). The models only run on the region of these classes.")
 
@@ -287,8 +283,7 @@ def main():
                      roi_subset_robust=args.roi_subset_robust, stats_aggregation=args.stats_aggregation,
                      remove_small_blobs=args.remove_small_blobs, robust_crop=args.robust_crop,
                      debug=args.debug, report=args.report,
-                     statistics_extra=args.statistics_extra, model_size=args.model_size,
-                     save_probabilities=args.save_probabilities)
+                     statistics_extra=args.statistics_extra, save_probabilities=args.save_probabilities)
 
 
 if __name__ == '__main__':

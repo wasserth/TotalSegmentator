@@ -64,6 +64,7 @@ pytest -v tests/test_end_to_end.py::test_end_to_end::test_body_stats_prediction
 rm -rf tests/unittest_prediction_roi_subset
 rm -rf tests/unittest_prediction_fast
 rm tests/unittest_prediction.nii.gz
+rm -f tests/unittest_prediction_roi_subset.nii.gz tests/unittest_prediction_roi_subset_mr.nii.gz
 rm tests/unittest_prediction_fast.nii.gz
 rm tests/unittest_phase_prediction.json
 rm tests/unittest_body_stats_prediction.json

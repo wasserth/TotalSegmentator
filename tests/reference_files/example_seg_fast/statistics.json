@@ -1,47 +1,47 @@
 {
     "spleen": {
-        "volume": 258687.0,
-        "intensity": 33.13339
+        "volume": 263466.0,
+        "intensity": 33.40193
     },
     "kidney_right": {
-        "volume": 108135.0,
-        "intensity": 10.90861
+        "volume": 105894.0,
+        "intensity": 11.13055
     },
     "kidney_left": {
-        "volume": 96633.0,
-        "intensity": 15.07768
+        "volume": 98388.0,
+        "intensity": 15.09358
     },
     "gallbladder": {
-        "volume": 37692.0,
-        "intensity": 1.09599
+        "volume": 30834.0,
+        "intensity": 3.64886
     },
     "liver": {
-        "volume": 1054053.0,
-        "intensity": 45.02877
+        "volume": 1061721.0,
+        "intensity": 45.19002
     },
     "stomach": {
-        "volume": 122364.0,
-        "intensity": -21.84091
+        "volume": 123255.0,
+        "intensity": -14.54151
     },
     "pancreas": {
-        "volume": 16740.0,
-        "intensity": -4.55484
+        "volume": 12825.0,
+        "intensity": -1.04632
     },
     "adrenal_gland_right": {
-        "volume": 4725.0,
-        "intensity": 1.64
+        "volume": 5103.0,
+        "intensity": 0.98413
     },
     "adrenal_gland_left": {
-        "volume": 5427.0,
-        "intensity": 3.51244
+        "volume": 5265.0,
+        "intensity": 2.44615
     },
     "lung_upper_lobe_left": {
-        "volume": 6642.0,
-        "intensity": -803.30488
+        "volume": 7020.0,
+        "intensity": -792.62692
     },
     "lung_lower_lobe_left": {
-        "volume": 31374.0,
-        "intensity": -732.9389
+        "volume": 32049.0,
+        "intensity": -726.13311
     },
     "lung_upper_lobe_right": {
         "volume": 0.0,
@@ -52,8 +52,8 @@
         "intensity": 0.0
     },
     "lung_lower_lobe_right": {
-        "volume": 58671.0,
-        "intensity": -754.02393
+        "volume": 72387.0,
+        "intensity": -746.88885
     },
     "esophagus": {
         "volume": 0.0,
@@ -68,16 +68,16 @@
         "intensity": 0.0
     },
     "small_bowel": {
-        "volume": 25461.0,
-        "intensity": 13.48993
+        "volume": 25029.0,
+        "intensity": 14.23085
     },
     "duodenum": {
-        "volume": 29592.0,
-        "intensity": -105.87682
+        "volume": 27351.0,
+        "intensity": -80.55775
     },
     "colon": {
-        "volume": 352188.0,
-        "intensity": -490.50537
+        "volume": 351513.0,
+        "intensity": -494.08872
     },
     "urinary_bladder": {
         "volume": 0.0,
@@ -116,20 +116,20 @@
         "intensity": 0.0
     },
     "vertebrae_L2": {
-        "volume": 50031.0,
-        "intensity": 202.88181
+        "volume": 49815.0,
+        "intensity": 203.67046
     },
     "vertebrae_L1": {
-        "volume": 58239.0,
-        "intensity": 196.15716
+        "volume": 58023.0,
+        "intensity": 197.29967
     },
     "vertebrae_T12": {
-        "volume": 48465.0,
-        "intensity": 182.67409
+        "volume": 49491.0,
+        "intensity": 184.05292
     },
     "vertebrae_T11": {
-        "volume": 1917.0,
-        "intensity": 301.70423
+        "volume": 1944.0,
+        "intensity": 295.38889
     },
     "vertebrae_T10": {
         "volume": 0.0,
@@ -204,8 +204,8 @@
         "intensity": 0.0
     },
     "aorta": {
-        "volume": 31995.0,
-        "intensity": 39.77975
+        "volume": 33885.0,
+        "intensity": 38.96892
     },
     "pulmonary_vein": {
         "volume": 0.0,
@@ -248,12 +248,12 @@
         "intensity": 0.0
     },
     "inferior_vena_cava": {
-        "volume": 37989.0,
-        "intensity": 37.05046
+        "volume": 38718.0,
+        "intensity": 38.30265
     },
     "portal_vein_and_splenic_vein": {
-        "volume": 26406.0,
-        "intensity": 36.68098
+        "volume": 26217.0,
+        "intensity": 35.66117
     },
     "iliac_artery_left": {
         "volume": 0.0,
@@ -312,8 +312,8 @@
         "intensity": 0.0
     },
     "spinal_cord": {
-        "volume": 18576.0,
-        "intensity": 16.01599
+        "volume": 18360.0,
+        "intensity": 15.04412
     },
     "gluteus_maximus_left": {
         "volume": 0.0,
@@ -340,20 +340,20 @@
         "intensity": 0.0
     },
     "autochthon_left": {
-        "volume": 191079.0,
-        "intensity": 25.57256
+        "volume": 195156.0,
+        "intensity": 25.53735
     },
     "autochthon_right": {
-        "volume": 181278.0,
-        "intensity": 23.34629
+        "volume": 179982.0,
+        "intensity": 23.49655
     },
     "iliopsoas_left": {
-        "volume": 11421.0,
-        "intensity": 34.65721
+        "volume": 11205.0,
+        "intensity": 37.92048
     },
     "iliopsoas_right": {
-        "volume": 11097.0,
-        "intensity": 33.70803
+        "volume": 10098.0,
+        "intensity": 34.70053
     },
     "brain": {
         "volume": 0.0,
@@ -388,28 +388,32 @@
         "intensity": 0.0
     },
     "rib_left_7": {
-        "volume": 2619.0,
-        "intensity": 172.96907
+        "volume": 2403.0,
+        "intensity": 173.61798
     },
     "rib_left_8": {
-        "volume": 4050.0,
-        "intensity": 203.74
+        "volume": 4239.0,
+        "intensity": 201.15924
     },
     "rib_left_9": {
-        "volume": 5238.0,
-        "intensity": 203.57216
+        "volume": 5292.0,
+        "intensity": 199.11224
     },
     "rib_left_10": {
-        "volume": 5265.0,
-        "intensity": 224.52308
+        "volume": 5454.0,
+        "intensity": 226.13366
     },
     "rib_left_11": {
-        "volume": 5859.0,
-        "intensity": 231.62673
+        "volume": 6372.0,
+        "intensity": 225.94915
     },
     "rib_left_12": {
-        "volume": 3267.0,
-        "intensity": 244.16529
+        "volume": 4347.0,
+        "intensity": 230.91925
+    },
+    "rib_left_13": {
+        "volume": 0.0,
+        "intensity": 0.0
     },
     "rib_right_1": {
         "volume": 0.0,
@@ -436,35 +440,39 @@
         "intensity": 0.0
     },
     "rib_right_7": {
-        "volume": 1863.0,
-        "intensity": 136.34783
+        "volume": 1701.0,
+        "intensity": 150.87302
     },
     "rib_right_8": {
-        "volume": 3726.0,
-        "intensity": 220.96377
+        "volume": 3429.0,
+        "intensity": 227.70079
     },
     "rib_right_9": {
-        "volume": 4671.0,
-        "intensity": 219.94798
+        "volume": 4239.0,
+        "intensity": 227.06369
     },
     "rib_right_10": {
-        "volume": 5022.0,
-        "intensity": 267.49462
+        "volume": 5049.0,
+        "intensity": 274.68984
     },
     "rib_right_11": {
-        "volume": 4968.0,
-        "intensity": 249.36957
+        "volume": 5778.0,
+        "intensity": 243.3785
     },
     "rib_right_12": {
-        "volume": 2133.0,
-        "intensity": 255.92405
+        "volume": 2970.0,
+        "intensity": 264.4
+    },
+    "rib_right_13": {
+        "volume": 0.0,
+        "intensity": 0.0
     },
     "sternum": {
         "volume": 0.0,
         "intensity": 0.0
     },
     "costal_cartilages": {
-        "volume": 56268.0,
-        "intensity": 101.05806
+        "volume": 53784.0,
+        "intensity": 103.77309
     }
 }

@@ -216,6 +216,7 @@ if __name__ == "__main__":
         print("Run totalsegmentator...")
         reset_monitors()
         subjects = sorted(list(img_dir.glob("*.nii.gz"))[:1] if debug else list(img_dir.glob("*.nii.gz")))
+        tasks = {}
         for img_fn in tqdm(subjects):
             fast = resolution == "3mm"
             if img_fn.name.split(".")[0].endswith("_mr"):
@@ -224,6 +225,7 @@ if __name__ == "__main__":
                 task = "headneck_bones_vessels" 
             else:
                 task = "total"
+            tasks[img_fn.name.split(".")[0]] = task
             st = time.time()
             totalsegmentator(img_fn, pred_dir / img_fn.name, fast=fast, ml=True, task=task,
                              device=device)
@@ -238,7 +240,8 @@ if __name__ == "__main__":
 
         print("Calc metrics...")
         subjects = [s.name.split(".")[0] for s in subjects]
-        res = [calc_metrics(s, gt_dir, pred_dir, class_map["total"],
+        # The groundtruth uses the label numbering of the task which is run on the subject
+        res = [calc_metrics(s, gt_dir, pred_dir, class_map[tasks[s]],
                             calc_surface_dice=calc_surface_dice) for s in subjects]
         res = pd.DataFrame(res)
 
@@ -246,9 +249,10 @@ if __name__ == "__main__":
         metrics = ["dice", "surface_dice_3"] if calc_surface_dice else ["dice"]
         for metric in metrics:
             res_all_rois = {}
-            for roi_name in class_map["total"].values():
-                row_wo_nan = res[f"{metric}-{roi_name}"].dropna()
-                res_all_rois[roi_name] = float(row_wo_nan.mean())
+            for col in res.columns:
+                if col.startswith(f"{metric}-"):
+                    row_wo_nan = res[col].dropna()
+                    res_all_rois[col[len(metric) + 1:]] = float(row_wo_nan.mean())
             # print per roi (sorted)
             # if metric == "dice":
             #     res_all_rois = {k: v for k, v in sorted(res_all_rois.items(), key=lambda x: x[1] if not np.isnan(x[1]) else 0, reverse=True)}

@@ -29,7 +29,8 @@ class TestRegistry(unittest.TestCase):
     def test_known_examples(self):
         self.assertEqual(task_modality("total"), "CT")
         self.assertFalse(requires_license("total"))
-        self.assertEqual(len(get_task_classes("total")), 117)
+        self.assertEqual(len(get_task_classes("total")), 119)
+        self.assertEqual(get_task_classes("total")[104], "rib_left_13")
         self.assertEqual(get_task_classes("total")[26], "vertebrae_L6")
         self.assertNotIn("vertebrae_S1", get_task_classes("total").values())
         self.assertEqual(len(get_task_classes("total_v2")), 117)
@@ -44,7 +45,11 @@ class TestRegistry(unittest.TestCase):
         self.assertEqual(task_modality("appendicular_bones_highres"), "CT")
         self.assertEqual(task_modality("total_mr"), "MR")
         self.assertEqual(task_modality("total_v2_mr"), "MR")
-        self.assertEqual(get_task_classes("total_v2_mr"), get_task_classes("total_mr"))
+        self.assertEqual(len(get_task_classes("total_v2_mr")), 50)
+        self.assertIn("intervertebral_discs", get_task_classes("total_v2_mr").values())
+        self.assertEqual(len(get_task_classes("total_mr")), 73)
+        self.assertNotIn("intervertebral_discs", get_task_classes("total_mr").values())
+        self.assertIn("vertebrae_L6", get_task_classes("total_mr").values())
         self.assertEqual(task_modality("body_mr"), "MR")
         # TOF-MRI task whose name does not end in "_mr"
         self.assertEqual(task_modality("brain_aneurysm"), "MR")

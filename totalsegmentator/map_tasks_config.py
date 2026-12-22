@@ -30,26 +30,34 @@ DEFAULT_CONFIG = {
 # Task custom parameters
 TASK_CONFIGS = {
     # Tasks with sub-modes (fast / fastest / default)
+    # One model at 1.5 / 3 / 6 mm: the configurations of one dataset, with nnU-Net's own input resampling
     "total": {
         "sub_modes": {
             "fast": {
-                "task_id": 836,
-                "trainer": "nnUNetTrainer_4000epochs_NoMirroring",
+                "task_id": 825,
+                "trainer": "nnUNetTrainer_DASegOrd0_NoMirroring_PGPS_5400epochs_SV",
+                "plans": "nnUNetPlans_3mm",
+                "model": "3d_fullres_192_res",
+                "input_resampling": "plans",
             },
             "fastest": {
-                "task_id": 837,
-                "trainer": "nnUNetTrainer_4000epochs_NoMirroring",
+                "task_id": 825,
+                "trainer": "nnUNetTrainer_DASegOrd0_NoMirroring_PGPS_5400epochs_SV",
+                "plans": "nnUNetPlans_6mm",
+                "model": "3d_fullres_192_res",
+                "input_resampling": "plans",
             },
-            # The 117 classes in one model, trained on the images as they are (nnU-Net's own input resampling).
             "default": {
-                "task_id": 839,
-                "trainer": "nnUNetTrainer",
+                "task_id": 825,
+                "trainer": "nnUNetTrainer_DASegOrd0_NoMirroring_PGPS_5400epochs_SV",
+                "plans": "nnUNetPlans_torchres",
+                "model": "3d_fullres_192_res",
                 "input_resampling": "plans",
             },
         }
     },
     # The previous `total`: the 117 classes in five models
-    "total_5parts": {
+    "total_5parts_LEGACY": {
         "sub_modes": {
             "fast": {
                 "task_id": 836,
@@ -84,18 +92,25 @@ TASK_CONFIGS = {
     "total_mr": {
         "sub_modes": {
             "fast": {
-                "task_id": 872,
-                "trainer": "nnUNetTrainer_2000epochs_NoMirroring",
-                # "trainer": "nnUNetTrainerNoMirroring",
+                "task_id": 865,
+                "trainer": "nnUNetTrainer_DASegOrd0_NoMirroring_PGPS_5400epochs_SV",
+                "plans": "nnUNetPlans_3mm",
+                "model": "3d_fullres_192_res",
+                "input_resampling": "plans",
             },
             "fastest": {
-                "task_id": 873,
-                "trainer": "nnUNetTrainer_2000epochs_NoMirroring",
+                "task_id": 865,
+                "trainer": "nnUNetTrainer_DASegOrd0_NoMirroring_PGPS_5400epochs_SV",
+                "plans": "nnUNetPlans_6mm",
+                "model": "3d_fullres_192_res",
+                "input_resampling": "plans",
             },
             "default": {
-                "task_id": [870, 871],
-                "trainer": "nnUNetTrainer_2000epochs_NoMirroring",
-                "model": "3d_fullres_15mm",
+                "task_id": 865,
+                "trainer": "nnUNetTrainer_DASegOrd0_NoMirroring_PGPS_5400epochs_SV",
+                "plans": "nnUNetPlans_torchres",
+                "model": "3d_fullres_192_res",
+                "input_resampling": "plans",
             },
         }
     },
@@ -563,8 +578,8 @@ TASK_ID_WEIGHTS_CONFIGS = {
     836: {"foldername": "Dataset836_TotalSegmentator_total_3mm_1559subj", "version": "v3.0.0-weights"},
     837: {"foldername": "Dataset837_TotalSegmentator_total_6mm_1559subj", "version": "v3.0.0-weights"},
 
-    # Total CT, one model, streaming inference
-    839: {"foldername": "Dataset839_TotalSegmentator_single_model", "version": "v3.0.0-weights"},
+    # Total CT, one model at 1.5 / 3 / 6 mm (three configurations)
+    825: {"foldername": "Dataset825_TotalSegmentator_total_1830subj", "version": "v3.0.0-weights"},
 
     # Total CT highres (commercial)
     841: {"foldername": "Dataset841_TotalSeg_highres_part1_organs_1830subj", "commercial": True},
@@ -604,12 +619,11 @@ TASK_ID_WEIGHTS_CONFIGS = {
     # MR models
     850: {"foldername": "Dataset850_TotalSegMRI_part1_organs_1088subj", "version": "v2.5.0-weights"},
     851: {"foldername": "Dataset851_TotalSegMRI_part2_muscles_1088subj", "version": "v2.5.0-weights"},
-    870: {"foldername": "Dataset870_TotalSegMRI_part1_organs_1751subj", "version": "v3.0.0-weights"},
-    871: {"foldername": "Dataset871_TotalSegMRI_part2_muscles_1751subj", "version": "v3.0.0-weights"},
     852: {"foldername": "Dataset852_TotalSegMRI_total_3mm_1088subj", "version": "v2.5.0-weights"},
     853: {"foldername": "Dataset853_TotalSegMRI_total_6mm_1088subj", "version": "v2.5.0-weights"},
     872: {"foldername": "Dataset872_TotalSegMRI_total_3mm_1751subj", "version": "v3.0.0-weights"},
     873: {"foldername": "Dataset873_TotalSegMRI_total_6mm_1751subj", "version": "v3.0.0-weights"},
+    865: {"foldername": "Dataset865_TotalSegMRI_total_1751subj", "version": "v3.0.0-weights"},
     597: {"foldername": "Dataset597_mri_body_139subj", "version": "v2.5.0-weights"},
     598: {"foldername": "Dataset598_mri_body_6mm_139subj", "version": "v2.5.0-weights"},
     622: {"foldername": "Dataset622_mri_body_1751subj", "version": "v3.0.0-weights"},
