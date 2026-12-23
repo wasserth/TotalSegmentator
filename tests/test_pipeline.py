@@ -10,6 +10,7 @@ from scipy import ndimage
 from totalsegmentator import predictor as P
 from totalsegmentator.map_tasks_config import TASK_ID_WEIGHTS_CONFIGS
 from totalsegmentator.map_to_binary import class_map
+from totalsegmentator.nifti_ext_header import add_label_map_to_nifti, load_multilabel_nifti
 
 
 def test_bounding_box_crop_and_paste_back():
@@ -310,6 +311,37 @@ def test_files_of_one_class_have_no_label_table(tmp_path):
     assert files == sorted(f"{name}.nii.gz" for name in label_map.values())
     first = nib.load(tmp_path / "masks" / f"{label_map[1]}.nii.gz")
     assert len(first.header.extensions) == 0 and np.asanyarray(first.dataobj).sum() == 8
+
+
+def test_header_extensions_of_the_input_do_not_hide_the_label_names(tmp_path):
+    """The input's header is copied to the output: other extensions stay, a label table it has is replaced."""
+    data = np.zeros((4, 5, 6), dtype=np.uint8, order="F")
+    header = nib.Nifti1Header()
+    header.extensions.append(nib.nifti1.Nifti1Extension(6, b"a comment"))
+    header.extensions.append(nib.nifti1.Nifti1Extension(40, b"matlab"))        # nibabel cannot decode this one
+    old = add_label_map_to_nifti(nib.Nifti1Image(data, np.eye(4)), {1: "old_label"})
+    header.extensions.append(old.header.extensions[0])
+    source = {"affine": np.eye(4), "header": header, "nifti_path": None, "dicom_dir": None, "image": None}
+    options = {"quiet": True, "ml": True, "roi_subset": None, "output_types": ["nifti"], "dicom_output": False,
+               "statistics": False, "preview": False, "remove_small_blobs": False, "v1_order": False,
+               "skip_saving": False, "return_images": False, "nora_tag": "None", "batch": False}
+    label_map = class_map["liver_vessels"]
+    P.export_case(data, source, tmp_path / "seg.nii.gz", "liver_vessels", label_map, options)
+    img, names = load_multilabel_nifti(tmp_path / "seg.nii.gz")
+    assert names == label_map
+    assert [e.get_code() for e in img.header.extensions] == [6, 40, 0]
+
+
+def test_the_newest_label_table_of_a_file_is_read():
+    """Files written by 2.18.0 from a labelled input hold the table of the input first."""
+    img = add_label_map_to_nifti(nib.Nifti1Image(np.zeros((4, 5, 6), np.uint8), np.eye(4)), {1: "old_label"})
+    new = add_label_map_to_nifti(nib.Nifti1Image(np.zeros((4, 5, 6), np.uint8), np.eye(4)), {1: "new_label"})
+    img.header.extensions.append(new.header.extensions[0])
+    assert load_multilabel_nifti(img)[1] == {1: "new_label"}
+
+    other = nib.Nifti1Image(np.zeros((4, 5, 6), np.uint8), np.eye(4))     # only a table with another code
+    other.header.extensions.append(nib.nifti1.Nifti1Extension(6, new.header.extensions[0].get_content()))
+    assert load_multilabel_nifti(other)[1] == {1: "new_label"}
 
 
 def test_a_folder_of_nifti_images_is_a_list_of_cases(tmp_path):
