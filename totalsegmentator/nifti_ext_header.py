@@ -9,6 +9,11 @@ import nibabel as nib
 import numpy as np
 
 
+def _is_label_table(extension):
+    # check the code first: get_content() raises for some codes
+    return extension.get_code() == 0 and b"<CaretExtension>" in extension.get_content()
+
+
 def add_label_map_to_nifti(img_in, label_map):
     """
     This will save the information which label in a segmentation mask has which name to the extended header.
@@ -37,7 +42,9 @@ def add_label_map_to_nifti(img_in, label_map):
     xmlpost = '  </LabelTable>  <StudyMetaDataLinkSet>  </StudyMetaDataLinkSet>  <VolumeType><![CDATA[Label]]></VolumeType>   </VolumeInformation></CaretExtension>'
     xml = xmlpre + "\n" + body + "\n" + xmlpost + "\n              "
 
-    img_in.header.extensions.append(nib.nifti1.Nifti1Extension(0,bytes(xml,'utf-8')))
+    extensions = img_in.header.extensions
+    extensions[:] = [e for e in extensions if not _is_label_table(e)]     # e.g. copied from the input
+    extensions.append(nib.nifti1.Nifti1Extension(0,bytes(xml,'utf-8')))
 
     return img_in
 
@@ -70,7 +77,10 @@ def load_multilabel_nifti(img_path):
     else:
         img = img_path
     
-    ext_header = img.header.extensions[0].get_content()
+    # the last label table: files of older versions keep the table of the input before their own.
+    # Tables of other tools can have another code, e.g. 30 (Connectome Workbench).
+    tables = [e for e in img.header.extensions if _is_label_table(e)]
+    ext_header = (tables[-1] if tables else img.header.extensions[0]).get_content()
     ext_header = xmltodict.parse(ext_header)
     ext_header = ext_header["CaretExtension"]["VolumeInformation"]["LabelTable"]["Label"]
     
