@@ -382,6 +382,7 @@ def export_case(data: np.ndarray, source: dict, output: Optional[Path], task: st
         if not quiet: print("Calculating statistics...")
         if isinstance(options["statistics"], (str, Path)):
             stats_file = Path(options["statistics"]).absolute()
+            stats_file.parent.mkdir(exist_ok=True, parents=True)
         elif out_dir is not None:
             out_dir.mkdir(exist_ok=True, parents=True)
             stats_file = out_dir / f"{prefix}statistics.json"

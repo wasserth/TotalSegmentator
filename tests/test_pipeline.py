@@ -1,4 +1,5 @@
 """The pieces of the inference pipeline (totalsegmentator/predictor.py), on the CPU and without model weights."""
+import json
 import threading
 from pathlib import Path
 
@@ -373,6 +374,15 @@ def test_statistics_of_several_images_in_one_folder_are_named_after_each_image(l
         assert (tmp_path / "single" / "statistics.json").exists()         # one image: as before
         with pytest.raises(ValueError, match="not a path"):
             ts.predict([tmp_path / "a.nii.gz"], [out / "a.nii.gz"], ml=True, statistics=tmp_path / "s.json")
+
+
+def test_a_statistics_path_in_a_new_folder(liver_vessels, tmp_path):
+    ts, _, _ = liver_vessels
+    image = np.zeros((20, 22, 12), dtype=np.int16)
+    image[5:10, 5:10, 3:6] = 100                                # "the liver": the task's model runs
+    out, stats_file = tmp_path / "new" / "seg.nii.gz", tmp_path / "stats" / "new" / "s.json"
+    _, stats = ts.predict(nib.Nifti1Image(image, np.diag([1.5, 1.5, 3.0, 1.0])), out, ml=True, statistics=stats_file)
+    assert out.exists() and json.loads(stats_file.read_text()) == stats
 
 
 def test_a_multilabel_output_without_ending_is_compressed(liver_vessels, tmp_path):
