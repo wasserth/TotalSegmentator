@@ -18,6 +18,7 @@
 * improved `tissue_types_mr` (Dataset935, 1003 subjects) and `tissue_4_types` (Dataset486) models.
 * improved `face` model (Dataset840, 1830 subjects).
 * `totalseg_get_body_stats`: removed the XGBoost model (`-mt xgboost`); the CNN is the only model. `-mt` / `--model_type` and `--call_via_subprocess` are gone, and so are the `get_body_stats()` arguments `model_type`, `call_via_subprocess`, `existing_stats`, `existing_seg_img` and `use_border`. The `body_stats_xgb` weights can no longer be downloaded.
+* fix mirrored DICOM SEG and RT Struct exports for series with other than the standard direction cosines (e.g. prone scans), and the DICOM SEG export of sagittal series with non-square slices
 
 
 ## Release 3.0.1 (intermediate release, never released on pypi)
