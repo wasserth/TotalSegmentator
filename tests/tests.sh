@@ -15,6 +15,9 @@ pytest -v tests/test_registry.py
 # Test the pieces of the inference pipeline (no GPU/model needed)
 pytest -v tests/test_pipeline.py
 
+# Test DICOM SEG and RTSTRUCT output for all slice orientations (no GPU/model needed)
+pytest -v tests/test_dicom_io.py
+
 # Smoke test the introspection commands
 totalseg_info --list-tasks > /dev/null
 totalseg_info --classes -ta total --json > /dev/null

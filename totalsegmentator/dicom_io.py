@@ -196,28 +196,36 @@ def _extract_orientation_from_datasets(datasets):
         return None
 
 
-def _needs_axial_row_flip(orientation_metadata):
-    """Return whether an axial mask needs its row axis reversed for DICOM output."""
-    if not orientation_metadata:
-        return True
-    iop = orientation_metadata.get("image_orientation_patient")
-    if iop is None or len(iop) != 6:
-        return True
-    return float(iop[4]) >= 0
+def _reorient_to_dicom(img_data, orientation_metadata):
+    """Reorder the axes of a NIfTI segmentation to DICOM rows, columns and slices.
+
+    dcm_to_nifti always writes LAS voxel order, so the NIfTI axes point to +x, -y and +z in DICOM
+    patient coordinates. The direction cosines give the NIfTI axis of the DICOM rows, columns and
+    slices, and whether it points the other way and needs a flip. The slice direction is row x column,
+    the order in which rt_utils sorts the series.
+    """
+    orientation_metadata = orientation_metadata or {}
+    if orientation_metadata.get("plane") not in ("axial", "coronal", "sagittal"):
+        raise ValueError("DICOM series is not axial, coronal or sagittal. Cannot map the segmentation to its slices.")
+
+    iop = np.array(orientation_metadata["image_orientation_patient"], dtype=float)
+    row_cosine, column_cosine = iop[:3], iop[3:]
+    normal = np.cross(row_cosine, column_cosine)
+    slice_axis = int(np.argmax(np.abs(normal)))
+    in_plane_axes = [axis for axis in range(3) if axis != slice_axis]
+    # The row index increases along the column cosine and the column index along the row cosine
+    column_axis = max(in_plane_axes, key=lambda axis: abs(row_cosine[axis]))
+    row_axis = 3 - slice_axis - column_axis
+
+    nifti_directions = (1, -1, 1)
+    steps = (-1 if direction[axis] * nifti_directions[axis] < 0 else 1
+             for direction, axis in ((column_cosine, row_axis), (row_cosine, column_axis), (normal, slice_axis)))
+    return img_data.transpose(row_axis, column_axis, slice_axis)[tuple(slice(None, None, step) for step in steps)]
 
 
 def _seg_shape_matches_dicom_grid(seg_shape, rows, cols, slices):
     """Check whether a segmentation shape can describe a DICOM rows/cols/slices grid."""
-    seg_shape = tuple(int(dim) for dim in seg_shape[:3])
-    rows = int(rows)
-    cols = int(cols)
-    slices = int(slices)
-    return seg_shape in {
-        (rows, cols, slices),
-        (cols, rows, slices),
-        (cols, slices, rows),
-        (slices, rows, cols),
-    }
+    return sorted(int(dim) for dim in seg_shape[:3]) == sorted((int(rows), int(cols), int(slices)))
 
 
 def _image_position_key(ds):
@@ -357,26 +365,12 @@ def save_mask_as_rtstruct(img_data, selected_classes, dcm_reference_file, output
     # create new RT Struct - requires original DICOM
     rtstruct = RTStructBuilder.create_new(dicom_series_path=dcm_reference_file)
     orientation_metadata = _extract_orientation_from_datasets(rtstruct.series_data)
-    axial_row_flip_needed = _needs_axial_row_flip(orientation_metadata)
+    img_data = _reorient_to_dicom(img_data, orientation_metadata)
 
     # add mask to RT Struct
     for class_idx, class_name in tqdm(selected_classes.items()):
         binary_img = img_data == class_idx
         if binary_img.sum() > 0:  # only save none-empty images
-
-            # rotate nii to match DICOM orientation
-            if orientation_metadata.get("plane") == "axial":
-                binary_img = np.transpose(binary_img, (1, 0, 2))
-                if axial_row_flip_needed:
-                    binary_img = binary_img[::-1, :, :]
-            elif orientation_metadata.get("plane") == "coronal":
-                binary_img = np.transpose(binary_img, (2, 0, 1))[::-1, :, ::-1]
-            elif orientation_metadata.get("plane") == "sagittal":
-                binary_img = np.transpose(binary_img, (2, 1, 0))[::-1, ::-1, ::-1]
-            else:
-                raise ValueError(
-                    f"Segmentation shape {binary_img.shape} does not match DICOM dimensions. Cannot create DICOM SEG with mismatched dimensions."
-                )
 
             # Determine RGB color: deterministic if available, else fallback vibrant random (same logic as DICOM SEG)
             rgb_color = color_map.get(class_name)
@@ -505,31 +499,17 @@ def save_mask_as_dicomseg(img_data, selected_classes, dcm_reference_file, output
     # NIfTI typically has shape that might need transposing to match DICOM rows x cols x slices
     seg_shape = img_data.shape
 
-    # Orientation handling based on DICOM dimensions
-    if seg_shape == (dcm_cols, dcm_rows, dcm_slices) and orientation_metadata.get("plane") == "axial":
-        img_data = xp.transpose(img_data, (1, 0, 2))
-        # Sort by Image Position Patient
-        if hasattr(source_images[0], 'ImagePositionPatient'):
-            source_images = sorted(source_images, key=lambda x: float(x.ImagePositionPatient[2]))
-
-    elif seg_shape == (dcm_cols, dcm_slices, dcm_rows) and orientation_metadata.get("plane") == "coronal":
-        img_data = xp.transpose(img_data, (0, 2, 1))
-
-        # Sort by Image Position Patient
-        if hasattr(source_images[0], 'ImagePositionPatient'):
-            source_images = sorted(source_images, key=lambda x: float(x.ImagePositionPatient[1]))
-
-    elif seg_shape == (dcm_slices, dcm_rows, dcm_cols) and orientation_metadata.get("plane") == "sagittal":
-        img_data = xp.transpose(img_data, (1, 2, 0))
-
-        # Sort by Image Position Patient
-        if hasattr(source_images[0], 'ImagePositionPatient'):
-            source_images = sorted(source_images, key=lambda x: float(x.ImagePositionPatient[0]))
-
-    elif seg_shape != (dcm_rows, dcm_cols, dcm_slices):
+    img_data = _reorient_to_dicom(img_data, orientation_metadata)
+    if img_data.shape != (dcm_rows, dcm_cols, dcm_slices):
         raise ValueError(
             f"Segmentation shape {seg_shape} does not match DICOM dimensions ({dcm_rows}, {dcm_cols}, {dcm_slices}). Cannot create DICOM SEG with mismatched dimensions."
         )
+
+    # Sort by Image Position Patient along the slice direction
+    if hasattr(source_images[0], 'ImagePositionPatient'):
+        iop = np.array(orientation_metadata["image_orientation_patient"], dtype=float)
+        normal = np.cross(iop[:3], iop[3:])
+        source_images = sorted(source_images, key=lambda x: float(np.dot(normal, np.array(x.ImagePositionPatient, dtype=float))))
 
     # Check if remapping of labels is needed
     inferred_classes = xp.unique(img_data)
@@ -595,25 +575,8 @@ def save_mask_as_dicomseg(img_data, selected_classes, dcm_reference_file, output
     if need_remap:
         img_data = remapped_image
 
-    # 1) DICOM has orientation (rows, cols, slices), while HIGHDICOM expects (slices, rows, cols)
-    # 2) Flip along x and z axes to correct coordinate system difference between DICOM and HIGHDICOM
-    #
-    # The axial row flip below assumes the conventional column direction cosine
-    # [0, 1, 0] ("top of image = anterior"). Some DICOM series have it negated,
-    # [0, -1, 0] ("top of image = posterior") -- for those the same unconditional
-    # flip mirrors the segmentation anterior/posterior. Use the actual direction
-    # cosines (already extracted above) rather than the coarse plane label to
-    # decide whether the flip is needed.
-    axial_row_flip_needed = _needs_axial_row_flip(orientation_metadata)
-
-    if orientation_metadata.get("plane") == "axial":
-        img_data = xp.transpose(img_data, (2, 0, 1))
-        if axial_row_flip_needed:
-            img_data = img_data[:, ::-1, :]
-    elif orientation_metadata.get("plane") == "coronal":
-        img_data = xp.transpose(img_data, (2, 1, 0))[::-1, ::-1, :]
-    elif orientation_metadata.get("plane") == "sagittal":
-        img_data = xp.transpose(img_data, (2, 1, 0))[:, ::-1, ::-1]
+    # DICOM has orientation (rows, cols, slices), while HIGHDICOM expects (slices, rows, cols)
+    img_data = xp.transpose(img_data, (2, 0, 1))
 
     # Convert back to NumPy array if using CuPy
     if cupy_available and isinstance(img_data, cp.ndarray):
