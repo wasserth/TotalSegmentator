@@ -18,6 +18,10 @@ ORIENTATIONS = {
     "sagittal": (0, 1, 0, 0, 0, -1),
     "sagittal_columns_flipped": (0, -1, 0, 0, 0, -1),
     "sagittal_rows_flipped": (0, 1, 0, 0, 0, 1),
+    "axial_transposed": (0, 1, 0, 1, 0, 0),
+    "axial_transposed_columns_flipped": (0, -1, 0, 1, 0, 0),
+    "coronal_transposed": (0, 0, -1, 1, 0, 0),
+    "sagittal_transposed": (0, 0, -1, 0, 1, 0),
 }
 
 
